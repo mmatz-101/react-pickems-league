@@ -166,12 +166,9 @@ func FetchCoversData() {
 			if !hasSpread && existing != nil {
 				homeSpread, awaySpread = existing.HomeSpread, existing.AwaySpread
 			}
+			// Covers uses named phases for postseason games. The provider week
+			// is optional metadata; league weeks are assigned by kickoff date.
 			week := coversWeek(game.Game.SeasonPhase)
-			if week == 0 {
-				log.Println("Unable to determine provider week for game", game.Game.GameID)
-				stats.Errors++
-				continue
-			}
 			if existing != nil {
 				err = UpdateGameData(game.Game, league, week, existing.ID, homeSpread, awaySpread)
 			} else {
@@ -277,8 +274,11 @@ func hasActiveLeagueSeason() bool {
 }
 
 func coversWeek(phase string) int {
-	phase = strings.TrimSpace(strings.TrimPrefix(strings.ToLower(phase), "week"))
-	week, _ := strconv.Atoi(phase)
+	phase = strings.TrimSpace(strings.ToLower(phase))
+	week, err := strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(phase, "week")))
+	if err != nil || week < 1 {
+		return 0
+	}
 	return week
 }
 

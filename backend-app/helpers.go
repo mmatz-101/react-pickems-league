@@ -80,9 +80,12 @@ func applyGameRequest(record *core.Record, body GameDataRequestBody) {
 	record.Set("away_score", body.AwayScore)
 	record.Set("league", body.League)
 	record.Set("sport", body.Sport)
-	record.Set("provider_week", body.ProviderWeek)
+	// An unknown provider week should not erase previously known metadata.
+	if body.ProviderWeek > 0 {
+		record.Set("provider_week", body.ProviderWeek)
+		record.Set("week", body.Week)
+	}
 	record.Set("tv_station", body.TvStation)
-	record.Set("week", body.Week)
 	record.Set("pick_winner", body.PickWinner)
 }
 
