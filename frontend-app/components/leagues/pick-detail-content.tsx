@@ -32,6 +32,7 @@ export default async function PickDetailContent({ id, leagueSlug }: { id: string
 
   const backHref = league?.slug ? `/user/leagues/${league.slug}/picks` : "/user/picks";
   const selectedTeam = pick.team_selected === "HOME" ? game.home_name : game.away_name;
+  const providerWeek = game.provider_week ?? game.week;
   const isComplete = ["FINAL", "FINAL OT", "COMPLETE"].includes(game.status);
   const resultStyle = pick.result_text === "WIN"
     ? "bg-emerald-100 text-emerald-800"
@@ -64,7 +65,7 @@ export default async function PickDetailContent({ id, leagueSlug }: { id: string
             <DetailItem icon={Radio} label="TV coverage" value={game.tv_station || "—"} />
             <DetailItem icon={CircleDotDashed} label="Venue" value={game.stadium || "—"} />
             <DetailItem icon={Trophy} label={isComplete ? "Final score" : "Current score"} value={`${game.away_score} – ${game.home_score}`} />
-            <DetailItem icon={CalendarDays} label="Provider week" value={`Week ${game.provider_week ?? game.week}`} />
+            {providerWeek > 0 && <DetailItem icon={CalendarDays} label="Provider week" value={`Week ${providerWeek}`} />}
           </CardContent>
         </Card>
 
